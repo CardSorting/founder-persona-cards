@@ -2,15 +2,30 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Zap, Layers, Shield, Sparkles, ArrowRight } from "lucide-react";
+import FounderCard from "@/components/cards/FounderCard";
 
 const ARCHETYPES = [
-  "Systems Architect",
-  "Applied AI Builder",
-  "Growth Mechanic",
-  "Venture Alchemist",
-  "Product Minimalist",
-  "Protocol Engineer",
+  "Systems Architect", "Applied AI Builder", "Growth Mechanic",
+  "Venture Alchemist", "Product Minimalist", "Protocol Engineer",
+  "Bio Innovator", "Operator Generalist", "Infrastructure Strategist",
 ];
+
+const DEMO_CARD = {
+  name: "Arin Vox",
+  primaryArchetype: "Systems Architect",
+  secondaryTrait: "Stealth Mode",
+  abilities: ["Capital Catalyst", "Horizontal Scale", "Model Summoner"],
+  momentum: "Scaling",
+  focus: "Infra",
+  mode: "Stealth",
+  whatBuilding: "A distributed compute mesh that lets AI startups run inference at 1/10th the cost of hyperscalers.",
+  problemStatement: "GPU costs are gatekeeping AI innovation. Small teams can't compete.",
+  currentStage: "Beta",
+  lookingFor: ["Investors", "Users", "Hiring"],
+  frameTheme: "default",
+  colorAccent: "#D4AF37",
+  titleTone: "Serious",
+};
 
 export default function Index() {
   return (
@@ -23,6 +38,9 @@ export default function Index() {
             <span className="font-display text-lg font-bold text-gradient-gold">FounderGo</span>
           </div>
           <div className="flex items-center gap-3">
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/gallery">Gallery</Link>
+            </Button>
             <Button variant="ghost" asChild>
               <Link to="/auth">Sign In</Link>
             </Button>
@@ -34,66 +52,58 @@ export default function Index() {
       </nav>
 
       {/* Hero */}
-      <section className="relative pt-32 pb-24 px-4">
-        {/* Ambient glow */}
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-primary/8 rounded-full blur-[120px] pointer-events-none" />
-
-        <div className="container max-w-4xl text-center relative z-10">
-          <Badge variant="outline" className="mb-6 border-primary/30 text-primary font-display text-xs tracking-widest">
-            IDENTITY ENGINE
-          </Badge>
-          <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-black leading-tight mb-6">
-            Your Founder
-            <br />
-            <span className="text-gradient-gold">Identity Card</span>
-          </h1>
-          <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
-            Connect your LinkedIn. Get an intelligently generated archetype card.
-            Customize it. Use it to network at conferences.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button size="lg" asChild className="font-display text-sm px-8 shadow-gold">
-              <Link to="/auth">
-                Generate Your Card <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild className="font-display text-sm px-8">
-              <Link to="/gallery">Browse Cards</Link>
-            </Button>
-          </div>
+      <section className="relative pt-32 pb-20 px-4">
+        {/* Ambient particles */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          {[...Array(6)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute rounded-full animate-particle"
+              style={{
+                width: `${4 + i * 2}px`,
+                height: `${4 + i * 2}px`,
+                background: `hsl(${43 + i * 40} 72% 53% / ${0.15 + i * 0.05})`,
+                left: `${10 + i * 15}%`,
+                top: `${20 + (i % 3) * 25}%`,
+                animationDelay: `${i * 1.2}s`,
+                animationDuration: `${6 + i * 2}s`,
+              }}
+            />
+          ))}
         </div>
-      </section>
 
-      {/* Floating card preview */}
-      <section className="relative pb-24 px-4">
-        <div className="container max-w-sm mx-auto">
-          <div className="animate-float">
-            <div className="relative rounded-2xl border border-primary/20 bg-card p-6 shadow-gold-lg bg-holographic">
-              {/* Card mock */}
-              <div className="flex items-start gap-4 mb-5">
-                <div className="w-16 h-16 rounded-xl bg-secondary flex items-center justify-center text-2xl font-display font-bold text-primary">
-                  AV
-                </div>
-                <div>
-                  <h3 className="font-display text-lg font-bold">Arin Vox</h3>
-                  <p className="text-sm text-primary font-display">Systems Architect</p>
-                  <p className="text-xs text-muted-foreground">Stealth Mode</p>
-                </div>
+        <div className="container max-w-5xl relative z-10">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            {/* Left: Text */}
+            <div>
+              <Badge variant="outline" className="mb-6 border-primary/30 text-primary font-display text-xs tracking-widest">
+                IDENTITY ENGINE
+              </Badge>
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-black leading-tight mb-6">
+                Your Founder
+                <br />
+                <span className="text-gradient-foil">Identity Card</span>
+              </h1>
+              <p className="text-lg text-muted-foreground max-w-lg mb-8 leading-relaxed">
+                Connect your LinkedIn. Get an intelligently generated archetype card with holographic foil effects. Use it to network at conferences.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button size="lg" asChild className="font-display text-sm px-8 shadow-gold">
+                  <Link to="/auth">
+                    Generate Your Card <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button size="lg" variant="outline" asChild className="font-display text-sm px-8">
+                  <Link to="/gallery">Browse Gallery</Link>
+                </Button>
               </div>
-              <div className="flex flex-wrap gap-2 mb-4">
-                {["Capital Catalyst", "Horizontal Scale", "Model Summoner"].map((a) => (
-                  <Badge key={a} variant="secondary" className="text-xs border border-primary/20 bg-primary/5 text-foreground">
-                    {a}
-                  </Badge>
-                ))}
+            </div>
+
+            {/* Right: Interactive card preview */}
+            <div className="flex justify-center">
+              <div className="w-72 animate-float">
+                <FounderCard data={DEMO_CARD} />
               </div>
-              <div className="flex gap-3 text-xs text-muted-foreground">
-                <span className="border border-border rounded-full px-2.5 py-1">⚡ Scaling</span>
-                <span className="border border-border rounded-full px-2.5 py-1">🎯 Infra</span>
-                <span className="border border-border rounded-full px-2.5 py-1">👁 Stealth</span>
-              </div>
-              {/* Shimmer overlay */}
-              <div className="absolute inset-0 rounded-2xl animate-shimmer pointer-events-none" />
             </div>
           </div>
         </div>
@@ -101,7 +111,7 @@ export default function Index() {
 
       {/* Archetypes ticker */}
       <section className="border-y border-border/30 py-8 overflow-hidden">
-        <div className="flex gap-8 animate-[scroll_20s_linear_infinite] whitespace-nowrap">
+        <div className="flex gap-8 animate-scroll whitespace-nowrap">
           {[...ARCHETYPES, ...ARCHETYPES].map((a, i) => (
             <span key={i} className="font-display text-sm text-muted-foreground/50 uppercase tracking-widest">
               {a} <span className="text-primary/30 mx-4">◆</span>
@@ -125,8 +135,8 @@ export default function Index() {
               },
               {
                 icon: Sparkles,
-                title: "Card Cosmetics",
-                desc: "Premium frames, holographic effects, and accent customization. Your card, your aesthetic.",
+                title: "Holographic Foil",
+                desc: "Premium prismatic effects that shift color as you move. Your card feels like a high-end collectible.",
               },
               {
                 icon: Shield,
@@ -153,7 +163,7 @@ export default function Index() {
       <section className="py-24 px-4">
         <div className="container max-w-2xl text-center">
           <h2 className="font-display text-3xl sm:text-4xl font-bold mb-6">
-            Ready to <span className="text-gradient-gold">Mint Yours</span>?
+            Ready to <span className="text-gradient-foil">Mint Yours</span>?
           </h2>
           <p className="text-muted-foreground mb-8">
             Connect your LinkedIn and generate your founder identity card in minutes.

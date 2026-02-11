@@ -42,6 +42,12 @@
     --silver: 0 0% 75%;
     --silver-light: 0 0% 85%;
 
+    --foil-1: 280 80% 65%;
+    --foil-2: 200 90% 60%;
+    --foil-3: 340 85% 60%;
+    --foil-4: 160 80% 50%;
+    --foil-5: 50 90% 60%;
+
     --sidebar-background: 0 0% 5%;
     --sidebar-foreground: 45 10% 90%;
     --sidebar-primary: 43 72% 53%;
@@ -79,6 +85,23 @@
     background-clip: text;
   }
 
+  .text-gradient-foil {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--foil-1)),
+      hsl(var(--foil-2)),
+      hsl(var(--foil-3)),
+      hsl(var(--foil-4)),
+      hsl(var(--foil-5)),
+      hsl(var(--foil-1))
+    );
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: foil-text-shift 6s ease infinite;
+  }
+
   .border-gradient-gold {
     border-image: linear-gradient(135deg, hsl(43 80% 68%), hsl(43 72% 53%), hsl(43 65% 38%)) 1;
   }
@@ -105,9 +128,167 @@
   }
 }
 
+/* === HOLOGRAPHIC FOIL CARD SYSTEM === */
+
+.card-foil-container {
+  perspective: 1200px;
+}
+
+.card-foil {
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.card-foil:hover {
+  transform: scale(1.02);
+}
+
+/* Prismatic foil overlay — shifts on hover via CSS custom properties */
+.card-foil::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    var(--foil-angle, 135deg),
+    hsl(280 80% 65% / 0.12) 0%,
+    hsl(200 90% 60% / 0.15) 20%,
+    hsl(340 85% 60% / 0.1) 40%,
+    hsl(160 80% 50% / 0.12) 60%,
+    hsl(50 90% 60% / 0.15) 80%,
+    hsl(280 80% 65% / 0.12) 100%
+  );
+  background-size: 200% 200%;
+  animation: foil-shift 6s ease infinite;
+  mix-blend-mode: screen;
+  opacity: 0.6;
+  transition: opacity 0.3s ease;
+}
+
+.card-foil:hover::before {
+  opacity: 1;
+  animation-duration: 2s;
+}
+
+/* Shimmer line sweep */
+.card-foil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    hsl(0 0% 100% / 0.08) 45%,
+    hsl(0 0% 100% / 0.15) 50%,
+    hsl(0 0% 100% / 0.08) 55%,
+    transparent 60%
+  );
+  background-size: 250% 100%;
+  animation: shimmer-sweep 4s ease-in-out infinite;
+}
+
+/* Prismatic border */
+.card-foil-border {
+  padding: 2px;
+  border-radius: 1.125rem;
+  background: linear-gradient(
+    var(--foil-angle, 135deg),
+    hsl(var(--foil-1)),
+    hsl(var(--foil-2)),
+    hsl(var(--foil-3)),
+    hsl(var(--foil-4)),
+    hsl(var(--foil-5)),
+    hsl(var(--foil-1))
+  );
+  background-size: 300% 300%;
+  animation: foil-shift 6s ease infinite;
+}
+
+.card-foil-border:hover {
+  animation-duration: 2s;
+}
+
+/* Flip mechanism */
+.card-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.card-flip-inner.flipped {
+  transform: rotateY(180deg);
+}
+
+.card-flip-front,
+.card-flip-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-flip-back {
+  transform: rotateY(180deg);
+}
+
+/* Frame themes */
+.frame-default {
+  border: 2px solid hsl(43 72% 53% / 0.4);
+}
+
+.frame-obsidian {
+  border: 2px solid hsl(0 0% 30%);
+  box-shadow: inset 0 0 30px hsl(0 0% 0% / 0.5);
+}
+
+.frame-aurora {
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.frame-chrome {
+  border: 2px solid hsl(0 0% 70%);
+  box-shadow: inset 0 1px 0 hsl(0 0% 90% / 0.3), inset 0 -1px 0 hsl(0 0% 50% / 0.3);
+}
+
+.frame-ember {
+  border: 2px solid hsl(15 80% 50% / 0.5);
+  box-shadow: 0 0 20px hsl(15 90% 50% / 0.15);
+}
+
+/* === KEYFRAMES === */
+
 @keyframes holographic-shift {
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
+}
+
+@keyframes foil-shift {
+  0%, 100% { background-position: 0% 50%; }
+  25% { background-position: 100% 0%; }
+  50% { background-position: 100% 100%; }
+  75% { background-position: 0% 100%; }
+}
+
+@keyframes foil-text-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes shimmer-sweep {
+  0% { background-position: -100% 0; }
+  100% { background-position: 200% 0; }
 }
 
 @keyframes shimmer {
@@ -118,6 +299,23 @@
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px hsl(43 72% 53% / 0.2); }
+  50% { box-shadow: 0 0 40px hsl(43 72% 53% / 0.4), 0 0 80px hsl(43 72% 53% / 0.1); }
+}
+
+@keyframes scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes particle-float {
+  0%, 100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.3; }
+  25% { transform: translateY(-20px) translateX(10px) scale(1.2); opacity: 0.6; }
+  50% { transform: translateY(-35px) translateX(-5px) scale(0.8); opacity: 0.4; }
+  75% { transform: translateY(-15px) translateX(15px) scale(1.1); opacity: 0.5; }
 }
 
 .animate-shimmer {
@@ -133,4 +331,16 @@
 
 .animate-float {
   animation: float 6s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+.animate-scroll {
+  animation: scroll 20s linear infinite;
+}
+
+.animate-particle {
+  animation: particle-float 8s ease-in-out infinite;
 }
