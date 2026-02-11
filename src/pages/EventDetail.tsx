@@ -67,6 +67,8 @@ export default function EventDetail() {
   const alreadyJoined = attendees?.some((a: any) => a.user_id === user?.id);
   const isHackathon = event?.event_type === "hackathon" || event?.event_type === "build-event";
   const isDemoDay = event?.event_type === "demo-day";
+  const hasSubmissions = isHackathon || isDemoDay;
+  const isComplete = event?.status === "judging_complete" || event?.status === "completed";
   const eventTypeInfo = EVENT_TYPES.find(t => t.value === event?.event_type);
   const myTeams = teams?.filter(t => t.team_members?.some(m => m.user_id === user?.id));
 
@@ -180,27 +182,32 @@ export default function EventDetail() {
         )}
 
         {/* Tabs */}
-        <Tabs defaultValue={isHackathon ? "teams" : "attendees"}>
-          <TabsList className="mb-6">
+        <Tabs defaultValue={isComplete && hasSubmissions ? "results" : isHackathon ? "teams" : "attendees"}>
+          <TabsList className="mb-6 flex-wrap">
+            {isComplete && hasSubmissions && (
+              <TabsTrigger value="results" className="font-display text-xs">
+                <Trophy className="mr-1.5 h-3.5 w-3.5" />Results
+              </TabsTrigger>
+            )}
             <TabsTrigger value="attendees" className="font-display text-xs">
               <Users className="mr-1.5 h-3.5 w-3.5" />Attendees
             </TabsTrigger>
-            {(isHackathon || isDemoDay) && (
+            {hasSubmissions && (
               <TabsTrigger value="teams" className="font-display text-xs">
                 <UsersRound className="mr-1.5 h-3.5 w-3.5" />Teams
               </TabsTrigger>
             )}
-            {(isHackathon || isDemoDay) && (
+            {hasSubmissions && (
               <TabsTrigger value="submissions" className="font-display text-xs">
                 <Send className="mr-1.5 h-3.5 w-3.5" />Submissions
               </TabsTrigger>
             )}
-            {(isHackathon || isDemoDay) && (
+            {hasSubmissions && (
               <TabsTrigger value="judging" className="font-display text-xs">
                 <Star className="mr-1.5 h-3.5 w-3.5" />Judging
               </TabsTrigger>
             )}
-            {(isHackathon || isDemoDay) && (
+            {hasSubmissions && !isComplete && (
               <TabsTrigger value="leaderboard" className="font-display text-xs">
                 <Trophy className="mr-1.5 h-3.5 w-3.5" />Leaderboard
               </TabsTrigger>
@@ -382,13 +389,50 @@ export default function EventDetail() {
             <JudgingPanel submissions={submissions || []} judgingCriteria={event.judging_criteria as any[] | null} />
           </TabsContent>
 
-          {/* LEADERBOARD */}
-          <TabsContent value="leaderboard">
-            <h3 className="font-display text-lg font-semibold mb-4 flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-primary" />Leaderboard
-            </h3>
-            <Leaderboard submissions={submissions || []} judgingCriteria={event.judging_criteria as any[] | null} />
-          </TabsContent>
+          {/* RESULTS (shown when judging complete) */}
+          {isComplete && hasSubmissions && (
+            <TabsContent value="results">
+              <div className="space-y-6">
+                <div className="text-center mb-8">
+                  <h3 className="font-display text-2xl font-bold flex items-center justify-center gap-2 mb-2">
+                    <Trophy className="h-6 w-6 text-primary" />Final Results
+                  </h3>
+                  <p className="text-muted-foreground text-sm">Judging is complete — congratulations to all participants!</p>
+                </div>
+
+                {/* Prizes */}
+                {event.prizes && (event.prizes as any[]).length > 0 && (
+                  <div className="mb-6">
+                    <h4 className="font-display text-sm font-semibold text-muted-foreground mb-3 uppercase tracking-wider">Prizes</h4>
+                    <div className="grid sm:grid-cols-3 gap-3">
+                      {(event.prizes as any[]).map((prize: any, i: number) => (
+                        <Card key={i} className="border-primary/20 bg-primary/5 text-center">
+                          <CardContent className="p-4">
+                            <span className="text-2xl">{i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "🏅"}</span>
+                            <p className="font-display font-semibold text-sm mt-1">{prize.name || prize.title || `Prize ${i + 1}`}</p>
+                            {prize.value && <p className="text-primary text-xs">{prize.value}</p>}
+                            {prize.description && <p className="text-muted-foreground text-xs mt-1">{prize.description}</p>}
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <Leaderboard submissions={submissions || []} judgingCriteria={event.judging_criteria as any[] | null} />
+              </div>
+            </TabsContent>
+          )}
+
+          {/* LEADERBOARD (live, during judging) */}
+          {!isComplete && (
+            <TabsContent value="leaderboard">
+              <h3 className="font-display text-lg font-semibold mb-4 flex items-center gap-2">
+                <Trophy className="h-5 w-5 text-primary" />Leaderboard
+              </h3>
+              <Leaderboard submissions={submissions || []} judgingCriteria={event.judging_criteria as any[] | null} />
+            </TabsContent>
+          )}
 
           {/* ACTIVITY FEED */}
           <TabsContent value="feed">
