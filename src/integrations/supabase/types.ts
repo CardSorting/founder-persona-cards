@@ -121,6 +121,44 @@ export type Database = {
           },
         ]
       }
+      event_activity: {
+        Row: {
+          activity_type: string
+          content: string | null
+          created_at: string
+          event_id: string
+          id: string
+          metadata: Json | null
+          user_id: string
+        }
+        Insert: {
+          activity_type: string
+          content?: string | null
+          created_at?: string
+          event_id: string
+          id?: string
+          metadata?: Json | null
+          user_id: string
+        }
+        Update: {
+          activity_type?: string
+          content?: string | null
+          created_at?: string
+          event_id?: string
+          id?: string
+          metadata?: Json | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_activity_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_attendees: {
         Row: {
           card_id: string | null
@@ -167,13 +205,19 @@ export type Database = {
           created_by: string | null
           description: string | null
           end_date: string | null
+          event_type: string | null
           frame_theme: string | null
           id: string
+          judging_criteria: Json | null
           location: string | null
           logo_url: string | null
+          max_team_size: number | null
           name: string
+          prizes: Json | null
           slug: string
           start_date: string | null
+          status: string | null
+          submission_deadline: string | null
           updated_at: string
         }
         Insert: {
@@ -182,13 +226,19 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           end_date?: string | null
+          event_type?: string | null
           frame_theme?: string | null
           id?: string
+          judging_criteria?: Json | null
           location?: string | null
           logo_url?: string | null
+          max_team_size?: number | null
           name: string
+          prizes?: Json | null
           slug: string
           start_date?: string | null
+          status?: string | null
+          submission_deadline?: string | null
           updated_at?: string
         }
         Update: {
@@ -197,16 +247,60 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           end_date?: string | null
+          event_type?: string | null
           frame_theme?: string | null
           id?: string
+          judging_criteria?: Json | null
           location?: string | null
           logo_url?: string | null
+          max_team_size?: number | null
           name?: string
+          prizes?: Json | null
           slug?: string
           start_date?: string | null
+          status?: string | null
+          submission_deadline?: string | null
           updated_at?: string
         }
         Relationships: []
+      }
+      judging_scores: {
+        Row: {
+          comment: string | null
+          created_at: string
+          criteria_key: string
+          id: string
+          judge_id: string
+          score: number
+          submission_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          criteria_key: string
+          id?: string
+          judge_id: string
+          score: number
+          submission_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          criteria_key?: string
+          id?: string
+          judge_id?: string
+          score?: number
+          submission_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "judging_scores_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "submissions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -261,6 +355,145 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      submissions: {
+        Row: {
+          created_at: string
+          demo_url: string | null
+          description: string | null
+          event_id: string
+          id: string
+          repo_url: string | null
+          screenshot_url: string | null
+          status: string | null
+          submitted_by: string
+          tags: string[] | null
+          team_id: string | null
+          title: string
+          updated_at: string
+          video_url: string | null
+        }
+        Insert: {
+          created_at?: string
+          demo_url?: string | null
+          description?: string | null
+          event_id: string
+          id?: string
+          repo_url?: string | null
+          screenshot_url?: string | null
+          status?: string | null
+          submitted_by: string
+          tags?: string[] | null
+          team_id?: string | null
+          title: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Update: {
+          created_at?: string
+          demo_url?: string | null
+          description?: string | null
+          event_id?: string
+          id?: string
+          repo_url?: string | null
+          screenshot_url?: string | null
+          status?: string | null
+          submitted_by?: string
+          tags?: string[] | null
+          team_id?: string | null
+          title?: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "submissions_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "submissions_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_members: {
+        Row: {
+          id: string
+          joined_at: string
+          role: string | null
+          team_id: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          joined_at?: string
+          role?: string | null
+          team_id: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          joined_at?: string
+          role?: string | null
+          team_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teams: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          event_id: string
+          id: string
+          looking_for_members: boolean | null
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          description?: string | null
+          event_id: string
+          id?: string
+          looking_for_members?: boolean | null
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          event_id?: string
+          id?: string
+          looking_for_members?: boolean | null
+          name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teams_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
