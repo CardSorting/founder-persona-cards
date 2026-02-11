@@ -8,6 +8,7 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import MyCards from "./pages/MyCards";
+import Gallery from "./pages/Gallery";
 import SharedCard from "./pages/SharedCard";
 import NotFound from "./pages/NotFound";
 
@@ -25,8 +26,8 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/my-cards" element={<MyCards />} />
+            <Route path="/gallery" element={<Gallery />} />
             <Route path="/card/:slug" element={<SharedCard />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
