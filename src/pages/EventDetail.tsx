@@ -20,7 +20,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
   CalendarDays, MapPin, Loader2, Users, Award, UserPlus,
   UsersRound, Send, ExternalLink, GitBranch, Video, MessageSquare,
+  Star, Trophy,
 } from "lucide-react";
+import JudgingPanel from "@/components/events/JudgingPanel";
+import Leaderboard from "@/components/events/Leaderboard";
 import AppNav from "@/components/layout/AppNav";
 import FounderCard from "@/components/cards/FounderCard";
 import { useState } from "react";
@@ -192,6 +195,16 @@ export default function EventDetail() {
                 <Send className="mr-1.5 h-3.5 w-3.5" />Submissions
               </TabsTrigger>
             )}
+            {(isHackathon || isDemoDay) && (
+              <TabsTrigger value="judging" className="font-display text-xs">
+                <Star className="mr-1.5 h-3.5 w-3.5" />Judging
+              </TabsTrigger>
+            )}
+            {(isHackathon || isDemoDay) && (
+              <TabsTrigger value="leaderboard" className="font-display text-xs">
+                <Trophy className="mr-1.5 h-3.5 w-3.5" />Leaderboard
+              </TabsTrigger>
+            )}
             <TabsTrigger value="feed" className="font-display text-xs">
               <MessageSquare className="mr-1.5 h-3.5 w-3.5" />Feed
             </TabsTrigger>
@@ -359,6 +372,22 @@ export default function EventDetail() {
                 </Card>
               ))}
             </div>
+          </TabsContent>
+
+          {/* JUDGING */}
+          <TabsContent value="judging">
+            <h3 className="font-display text-lg font-semibold mb-4 flex items-center gap-2">
+              <Star className="h-5 w-5 text-primary" />Judge Submissions
+            </h3>
+            <JudgingPanel submissions={submissions || []} judgingCriteria={event.judging_criteria as any[] | null} />
+          </TabsContent>
+
+          {/* LEADERBOARD */}
+          <TabsContent value="leaderboard">
+            <h3 className="font-display text-lg font-semibold mb-4 flex items-center gap-2">
+              <Trophy className="h-5 w-5 text-primary" />Leaderboard
+            </h3>
+            <Leaderboard submissions={submissions || []} judgingCriteria={event.judging_criteria as any[] | null} />
           </TabsContent>
 
           {/* ACTIVITY FEED */}
