@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useGenerateCardImage } from "@/hooks/useGenerateCardImage";
+import { useCards } from "@/hooks/useCards";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useNavigate } from "react-router-dom";
-import { Zap, LogOut, Sparkles, Loader2, Download } from "lucide-react";
+import { useNavigate, Link } from "react-router-dom";
+import { Zap, LogOut, Sparkles, Loader2, Download, Save, LayoutGrid } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 const PRIMARY_ARCHETYPES = [
   "Systems Architect", "Applied AI Builder", "Growth Mechanic",
@@ -30,7 +32,9 @@ const ABILITIES = [
 export default function Dashboard() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const { generateCardImage, isGenerating, generatedImage } = useGenerateCardImage();
+  const { saveCard } = useCards();
 
   const [name, setName] = useState(user?.user_metadata?.full_name || "");
   const [archetype, setArchetype] = useState("Systems Architect");
@@ -39,6 +43,7 @@ export default function Dashboard() {
   const [momentum, setMomentum] = useState("Building");
   const [focus, setFocus] = useState("Product");
   const [mode, setMode] = useState("Public");
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleSignOut = async () => {
     await signOut();
@@ -67,6 +72,23 @@ export default function Dashboard() {
     });
   };
 
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await saveCard.mutateAsync({
+        primary_archetype: archetype,
+        secondary_trait: trait,
+        abilities: selectedAbilities as any,
+        momentum,
+        focus,
+        mode,
+        card_image_url: generatedImage,
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const handleDownload = () => {
     if (!generatedImage) return;
     const link = document.createElement("a");
@@ -84,6 +106,9 @@ export default function Dashboard() {
             <span className="font-display text-lg font-bold text-gradient-gold">FounderGo</span>
           </div>
           <div className="flex items-center gap-3">
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/my-cards"><LayoutGrid className="mr-2 h-4 w-4" />My Cards</Link>
+            </Button>
             <span className="text-sm text-muted-foreground">{user?.email}</span>
             <Button variant="ghost" size="icon" onClick={handleSignOut}>
               <LogOut className="h-4 w-4" />
@@ -204,15 +229,9 @@ export default function Dashboard() {
               disabled={isGenerating}
             >
               {isGenerating ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Generating Card...
-                </>
+                <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Generating Card...</>
               ) : (
-                <>
-                  <Sparkles className="mr-2 h-4 w-4" />
-                  Generate Card Image
-                </>
+                <><Sparkles className="mr-2 h-4 w-4" />Generate Card Image</>
               )}
             </Button>
           </div>
@@ -248,7 +267,6 @@ export default function Dashboard() {
               <div className="absolute inset-0 rounded-2xl animate-shimmer pointer-events-none" />
             </div>
 
-            {/* AI-generated image */}
             {isGenerating && (
               <div className="rounded-2xl border border-border/50 bg-card/50 p-16 flex flex-col items-center justify-center gap-4">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -261,10 +279,15 @@ export default function Dashboard() {
                 <div className="rounded-2xl border border-primary/20 overflow-hidden shadow-gold-lg">
                   <img src={generatedImage} alt="Generated founder card" className="w-full" />
                 </div>
-                <Button variant="outline" className="w-full font-display" onClick={handleDownload}>
-                  <Download className="mr-2 h-4 w-4" />
-                  Download Card
-                </Button>
+                <div className="flex gap-3">
+                  <Button variant="outline" className="flex-1 font-display" onClick={handleDownload}>
+                    <Download className="mr-2 h-4 w-4" />Download
+                  </Button>
+                  <Button className="flex-1 font-display shadow-gold" onClick={handleSave} disabled={isSaving}>
+                    {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                    Save Card
+                  </Button>
+                </div>
               </div>
             )}
           </div>
