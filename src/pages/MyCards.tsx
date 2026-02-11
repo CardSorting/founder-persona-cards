@@ -7,6 +7,7 @@ import { Plus, Trash2, Globe, Lock, Copy, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import AppNav from "@/components/layout/AppNav";
 import FounderCard from "@/components/cards/FounderCard";
+import { getOgShareUrl } from "@/lib/share-utils";
 
 export default function MyCards() {
   const { user } = useAuth();
@@ -14,9 +15,9 @@ export default function MyCards() {
   const { cards, isLoading, deleteCard, togglePublic } = useCards();
 
   const copyShareLink = (slug: string) => {
-    const url = `${window.location.origin}/card/${slug}`;
+    const url = getOgShareUrl(slug);
     navigator.clipboard.writeText(url);
-    toast({ title: "Link copied!", description: url });
+    toast({ title: "Link copied!", description: "Share this link on Twitter/LinkedIn for a rich preview." });
   };
 
   return (
