@@ -38,4 +38,6 @@ export interface CardData {
   frameTheme?: string;
   colorAccent?: string;
   titleTone?: string;
+  eventBadge?: string;
+  shareUrl?: string;
 }

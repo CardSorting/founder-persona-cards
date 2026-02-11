@@ -70,6 +70,7 @@ export default function MyCards() {
               frameTheme: card.frame_theme || "default",
               colorAccent: card.color_accent || "#D4AF37",
               titleTone: card.title_tone || "Serious",
+              shareUrl: card.is_public && card.share_slug ? `${window.location.origin}/card/${card.share_slug}` : undefined,
             };
 
             return (

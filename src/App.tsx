@@ -9,6 +9,8 @@ import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import MyCards from "./pages/MyCards";
 import Gallery from "./pages/Gallery";
+import Events from "./pages/Events";
+import EventDetail from "./pages/EventDetail";
 import SharedCard from "./pages/SharedCard";
 import NotFound from "./pages/NotFound";
 
@@ -27,6 +29,8 @@ const App = () => (
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/my-cards" element={<MyCards />} />
             <Route path="/gallery" element={<Gallery />} />
+            <Route path="/events" element={<Events />} />
+            <Route path="/events/:slug" element={<EventDetail />} />
             <Route path="/card/:slug" element={<SharedCard />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

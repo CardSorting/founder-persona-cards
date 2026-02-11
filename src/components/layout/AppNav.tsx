@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-import { Zap, LogOut, LayoutGrid, Compass } from "lucide-react";
+import { Zap, LogOut, LayoutGrid, Compass, CalendarDays } from "lucide-react";
 
 interface AppNavProps {
   showDashboard?: boolean;
@@ -26,6 +26,9 @@ export default function AppNav({ showDashboard = true }: AppNavProps) {
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="sm" asChild>
             <Link to="/gallery"><Compass className="mr-2 h-4 w-4" />Gallery</Link>
+          </Button>
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/events"><CalendarDays className="mr-2 h-4 w-4" />Events</Link>
           </Button>
           {user && (
             <>
