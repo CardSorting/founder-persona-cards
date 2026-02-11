@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { Badge } from "@/components/ui/badge";
+import { QRCodeSVG } from "qrcode.react";
 import type { CardData } from "@/lib/card-data";
 
 interface FounderCardProps {
@@ -52,8 +53,16 @@ export default function FounderCard({ data, flippable = true, className = "" }: 
           <div className={`card-flip-inner ${isFlipped ? "flipped" : ""}`}>
             {/* FRONT */}
             <div className="card-flip-front p-5 flex flex-col justify-between h-full bg-holographic">
-              {/* Top: Identity */}
               <div>
+                {/* Event badge */}
+                {data.eventBadge && (
+                  <div className="mb-3 flex items-center gap-1.5">
+                    <span className="text-[9px] font-display uppercase tracking-widest px-2 py-0.5 rounded-full border" style={{ borderColor: `${accentColor}50`, color: accentColor }}>
+                      🎪 {data.eventBadge}
+                    </span>
+                  </div>
+                )}
+
                 <div className="flex items-start gap-3 mb-4">
                   <div
                     className="w-14 h-14 rounded-xl flex items-center justify-center text-xl font-display font-bold shrink-0"
@@ -68,7 +77,6 @@ export default function FounderCard({ data, flippable = true, className = "" }: 
                   </div>
                 </div>
 
-                {/* Abilities */}
                 <div className="flex flex-wrap gap-1.5 mb-3">
                   {data.abilities.map(a => (
                     <Badge
@@ -83,7 +91,6 @@ export default function FounderCard({ data, flippable = true, className = "" }: 
                 </div>
               </div>
 
-              {/* Bottom: Stats */}
               <div>
                 <div className="flex gap-2 text-[10px] text-muted-foreground mb-3">
                   <span className="border border-border rounded-full px-2 py-0.5">⚡ {data.momentum}</span>
@@ -101,44 +108,54 @@ export default function FounderCard({ data, flippable = true, className = "" }: 
 
             {/* BACK */}
             <div className="card-flip-back p-5 flex flex-col justify-between h-full bg-card">
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {data.whatBuilding && (
                   <div>
                     <p className="text-[10px] font-display uppercase tracking-widest mb-1" style={{ color: accentColor }}>What I'm Building</p>
-                    <p className="text-sm text-foreground leading-relaxed">{data.whatBuilding}</p>
+                    <p className="text-xs text-foreground leading-relaxed">{data.whatBuilding}</p>
                   </div>
                 )}
                 {data.problemStatement && (
                   <div>
                     <p className="text-[10px] font-display uppercase tracking-widest mb-1" style={{ color: accentColor }}>Problem</p>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{data.problemStatement}</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{data.problemStatement}</p>
                   </div>
                 )}
                 {data.currentStage && (
                   <div>
                     <p className="text-[10px] font-display uppercase tracking-widest mb-1" style={{ color: accentColor }}>Stage</p>
-                    <Badge variant="outline" className="text-xs font-display">{data.currentStage}</Badge>
+                    <Badge variant="outline" className="text-[10px] font-display">{data.currentStage}</Badge>
                   </div>
                 )}
                 {data.lookingFor && data.lookingFor.length > 0 && (
                   <div>
                     <p className="text-[10px] font-display uppercase tracking-widest mb-1" style={{ color: accentColor }}>Looking For</p>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap gap-1">
                       {data.lookingFor.map(l => (
-                        <Badge key={l} variant="secondary" className="text-[10px]">{l}</Badge>
+                        <Badge key={l} variant="secondary" className="text-[9px]">{l}</Badge>
                       ))}
                     </div>
                   </div>
                 )}
                 {!data.whatBuilding && !data.problemStatement && !data.currentStage && (
-                  <div className="text-center py-8">
-                    <p className="text-xs text-muted-foreground">Fill in the "Card Back" section in the generator to see your story here.</p>
+                  <div className="text-center py-4">
+                    <p className="text-xs text-muted-foreground">Fill in the "Card Back" section to see your story here.</p>
                   </div>
                 )}
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[8px] font-display text-muted-foreground/40 tracking-widest uppercase">FounderGo</span>
-                <span className="text-[8px] text-muted-foreground/30">← tap to flip</span>
+
+              {/* QR Code + branding */}
+              <div className="flex items-end justify-between mt-2">
+                <div>
+                  <span className="text-[8px] font-display text-muted-foreground/40 tracking-widest uppercase">FounderGo</span>
+                  <br />
+                  <span className="text-[8px] text-muted-foreground/30">← tap to flip</span>
+                </div>
+                {data.shareUrl && (
+                  <div className="bg-foreground rounded-md p-1">
+                    <QRCodeSVG value={data.shareUrl} size={48} bgColor="hsl(45,10%,90%)" fgColor="hsl(0,0%,4%)" />
+                  </div>
+                )}
               </div>
             </div>
           </div>

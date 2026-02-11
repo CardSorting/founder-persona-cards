@@ -87,23 +87,124 @@ export type Database = {
         Row: {
           badge_type: string | null
           earned_at: string
+          event_id: string | null
           event_name: string
           id: string
+          role: string | null
           user_id: string
         }
         Insert: {
           badge_type?: string | null
           earned_at?: string
+          event_id?: string | null
           event_name: string
           id?: string
+          role?: string | null
           user_id: string
         }
         Update: {
           badge_type?: string | null
           earned_at?: string
+          event_id?: string | null
           event_name?: string
           id?: string
+          role?: string | null
           user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conference_badges_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_attendees: {
+        Row: {
+          card_id: string | null
+          event_id: string
+          id: string
+          joined_at: string
+          user_id: string
+        }
+        Insert: {
+          card_id?: string | null
+          event_id: string
+          id?: string
+          joined_at?: string
+          user_id: string
+        }
+        Update: {
+          card_id?: string | null
+          event_id?: string
+          id?: string
+          joined_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_attendees_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_attendees_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          accent_color: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          end_date: string | null
+          frame_theme: string | null
+          id: string
+          location: string | null
+          logo_url: string | null
+          name: string
+          slug: string
+          start_date: string | null
+          updated_at: string
+        }
+        Insert: {
+          accent_color?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_date?: string | null
+          frame_theme?: string | null
+          id?: string
+          location?: string | null
+          logo_url?: string | null
+          name: string
+          slug: string
+          start_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          accent_color?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_date?: string | null
+          frame_theme?: string | null
+          id?: string
+          location?: string | null
+          logo_url?: string | null
+          name?: string
+          slug?: string
+          start_date?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
