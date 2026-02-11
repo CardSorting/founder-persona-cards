@@ -159,6 +159,44 @@ export type Database = {
           },
         ]
       }
+      event_announcements: {
+        Row: {
+          author_id: string
+          content: string | null
+          created_at: string
+          event_id: string
+          id: string
+          pinned: boolean | null
+          title: string
+        }
+        Insert: {
+          author_id: string
+          content?: string | null
+          created_at?: string
+          event_id: string
+          id?: string
+          pinned?: boolean | null
+          title: string
+        }
+        Update: {
+          author_id?: string
+          content?: string | null
+          created_at?: string
+          event_id?: string
+          id?: string
+          pinned?: boolean | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_announcements_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_attendees: {
         Row: {
           card_id: string | null
@@ -191,6 +229,53 @@ export type Database = {
           },
           {
             foreignKeyName: "event_attendees_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_schedule: {
+        Row: {
+          category: string | null
+          created_at: string
+          description: string | null
+          ends_at: string | null
+          event_id: string
+          id: string
+          location: string | null
+          sort_order: number | null
+          starts_at: string
+          title: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at?: string | null
+          event_id: string
+          id?: string
+          location?: string | null
+          sort_order?: number | null
+          starts_at: string
+          title: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at?: string | null
+          event_id?: string
+          id?: string
+          location?: string | null
+          sort_order?: number | null
+          starts_at?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_schedule_event_id_fkey"
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
@@ -355,6 +440,50 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      submission_reviews: {
+        Row: {
+          created_at: string
+          id: string
+          improvements: string | null
+          is_public: boolean | null
+          overall_feedback: string
+          reviewer_id: string
+          strengths: string | null
+          submission_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          improvements?: string | null
+          is_public?: boolean | null
+          overall_feedback: string
+          reviewer_id: string
+          strengths?: string | null
+          submission_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          improvements?: string | null
+          is_public?: boolean | null
+          overall_feedback?: string
+          reviewer_id?: string
+          strengths?: string | null
+          submission_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "submission_reviews_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "submissions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       submissions: {
         Row: {

@@ -20,10 +20,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
   CalendarDays, MapPin, Loader2, Users, Award, UserPlus,
   UsersRound, Send, ExternalLink, GitBranch, Video, MessageSquare,
-  Star, Trophy,
+  Star, Trophy, Megaphone, Clock, Settings,
 } from "lucide-react";
 import JudgingPanel from "@/components/events/JudgingPanel";
 import Leaderboard from "@/components/events/Leaderboard";
+import EventStatusWorkflow from "@/components/events/EventStatusWorkflow";
+import AnnouncementsPanel from "@/components/events/AnnouncementsPanel";
+import SchedulePanel from "@/components/events/SchedulePanel";
+import SubmissionFeedback from "@/components/events/SubmissionFeedback";
 import AppNav from "@/components/layout/AppNav";
 import FounderCard from "@/components/cards/FounderCard";
 import { useState } from "react";
@@ -69,6 +73,7 @@ export default function EventDetail() {
   const isDemoDay = event?.event_type === "demo-day";
   const hasSubmissions = isHackathon || isDemoDay;
   const isComplete = event?.status === "judging_complete" || event?.status === "completed";
+  const isCreator = !!(user && event?.created_by === user.id);
   const eventTypeInfo = EVENT_TYPES.find(t => t.value === event?.event_type);
   const myTeams = teams?.filter(t => t.team_members?.some(m => m.user_id === user?.id));
 
@@ -136,6 +141,13 @@ export default function EventDetail() {
           )}
         </div>
 
+        {/* Status workflow for creator */}
+        {isCreator && (
+          <div className="mb-8">
+            <EventStatusWorkflow eventId={event.id} currentStatus={event.status} />
+          </div>
+        )}
+
         {/* Join section */}
         {user && !alreadyJoined && (
           <Card className="border-primary/20 bg-card/50 mb-8">
@@ -182,8 +194,14 @@ export default function EventDetail() {
         )}
 
         {/* Tabs */}
-        <Tabs defaultValue={isComplete && hasSubmissions ? "results" : isHackathon ? "teams" : "attendees"}>
+        <Tabs defaultValue={isComplete && hasSubmissions ? "results" : "announcements"}>
           <TabsList className="mb-6 flex-wrap">
+            <TabsTrigger value="announcements" className="font-display text-xs">
+              <Megaphone className="mr-1.5 h-3.5 w-3.5" />Announcements
+            </TabsTrigger>
+            <TabsTrigger value="schedule" className="font-display text-xs">
+              <Clock className="mr-1.5 h-3.5 w-3.5" />Schedule
+            </TabsTrigger>
             {isComplete && hasSubmissions && (
               <TabsTrigger value="results" className="font-display text-xs">
                 <Trophy className="mr-1.5 h-3.5 w-3.5" />Results
@@ -207,6 +225,11 @@ export default function EventDetail() {
                 <Star className="mr-1.5 h-3.5 w-3.5" />Judging
               </TabsTrigger>
             )}
+            {hasSubmissions && (
+              <TabsTrigger value="reviews" className="font-display text-xs">
+                <MessageSquare className="mr-1.5 h-3.5 w-3.5" />Reviews
+              </TabsTrigger>
+            )}
             {hasSubmissions && !isComplete && (
               <TabsTrigger value="leaderboard" className="font-display text-xs">
                 <Trophy className="mr-1.5 h-3.5 w-3.5" />Leaderboard
@@ -216,6 +239,16 @@ export default function EventDetail() {
               <MessageSquare className="mr-1.5 h-3.5 w-3.5" />Feed
             </TabsTrigger>
           </TabsList>
+
+          {/* ANNOUNCEMENTS */}
+          <TabsContent value="announcements">
+            <AnnouncementsPanel eventId={event.id} isCreator={isCreator} />
+          </TabsContent>
+
+          {/* SCHEDULE */}
+          <TabsContent value="schedule">
+            <SchedulePanel eventId={event.id} isCreator={isCreator} />
+          </TabsContent>
 
           {/* ATTENDEES */}
           <TabsContent value="attendees">
@@ -359,21 +392,9 @@ export default function EventDetail() {
                       {sub.tags?.map(tag => <Badge key={tag} variant="secondary" className="text-[9px]">{tag}</Badge>)}
                     </div>
                     <div className="flex gap-3">
-                      {sub.demo_url && (
-                        <a href={sub.demo_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-primary hover:underline">
-                          <ExternalLink className="h-3 w-3" />Demo
-                        </a>
-                      )}
-                      {sub.repo_url && (
-                        <a href={sub.repo_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-primary hover:underline">
-                          <GitBranch className="h-3 w-3" />Repo
-                        </a>
-                      )}
-                      {sub.video_url && (
-                        <a href={sub.video_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-primary hover:underline">
-                          <Video className="h-3 w-3" />Video
-                        </a>
-                      )}
+                      {sub.demo_url && <a href={sub.demo_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-primary hover:underline"><ExternalLink className="h-3 w-3" />Demo</a>}
+                      {sub.repo_url && <a href={sub.repo_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-primary hover:underline"><GitBranch className="h-3 w-3" />Repo</a>}
+                      {sub.video_url && <a href={sub.video_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-primary hover:underline"><Video className="h-3 w-3" />Video</a>}
                     </div>
                   </CardContent>
                 </Card>
@@ -389,6 +410,11 @@ export default function EventDetail() {
             <JudgingPanel submissions={submissions || []} judgingCriteria={event.judging_criteria as any[] | null} />
           </TabsContent>
 
+          {/* REVIEWS */}
+          <TabsContent value="reviews">
+            <SubmissionFeedback submissions={submissions || []} />
+          </TabsContent>
+
           {/* RESULTS (shown when judging complete) */}
           {isComplete && hasSubmissions && (
             <TabsContent value="results">
@@ -399,8 +425,6 @@ export default function EventDetail() {
                   </h3>
                   <p className="text-muted-foreground text-sm">Judging is complete — congratulations to all participants!</p>
                 </div>
-
-                {/* Prizes */}
                 {event.prizes && (event.prizes as any[]).length > 0 && (
                   <div className="mb-6">
                     <h4 className="font-display text-sm font-semibold text-muted-foreground mb-3 uppercase tracking-wider">Prizes</h4>
@@ -418,7 +442,6 @@ export default function EventDetail() {
                     </div>
                   </div>
                 )}
-
                 <Leaderboard submissions={submissions || []} judgingCriteria={event.judging_criteria as any[] | null} />
               </div>
             </TabsContent>
