@@ -17,6 +17,7 @@ export type Database = {
       cards: {
         Row: {
           abilities: Json | null
+          card_image_url: string | null
           color_accent: string | null
           created_at: string
           current_stage: string | null
@@ -38,6 +39,7 @@ export type Database = {
         }
         Insert: {
           abilities?: Json | null
+          card_image_url?: string | null
           color_accent?: string | null
           created_at?: string
           current_stage?: string | null
@@ -59,6 +61,7 @@ export type Database = {
         }
         Update: {
           abilities?: Json | null
+          card_image_url?: string | null
           color_accent?: string | null
           created_at?: string
           current_stage?: string | null
